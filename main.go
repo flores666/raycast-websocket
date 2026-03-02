@@ -1,6 +1,8 @@
 package main
 
 import (
+	"raycast-websocket/shapes"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -16,19 +18,23 @@ func main() {
 
 	rl.SetTargetFPS(60)
 
-	staticCircle := &Circle{
-		CenterX: WINDOW_WIDTH / 2,
-		CenterY: WINDOW_HEIGHT / 2,
-		Radius:  80,
-		Color:   rl.White,
-	}
+	watcher := &shapes.Watcher{}
 
-	moveableCircle := &Circle{
-		CenterX: WINDOW_WIDTH / 4,
-		CenterY: WINDOW_HEIGHT / 2,
-		Radius:  40,
-		Color:   rl.RayWhite,
-	}
+	staticCircle := shapes.NewCircle(
+		watcher,
+		WINDOW_WIDTH/2,
+		WINDOW_HEIGHT/2,
+		80,
+		rl.White,
+	)
+
+	moveableCircle := shapes.NewCircle(
+		watcher,
+		WINDOW_WIDTH/4,
+		WINDOW_HEIGHT/2,
+		40,
+		rl.RayWhite,
+	)
 
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()
