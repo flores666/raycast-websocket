@@ -7,28 +7,21 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-type Circle interface {
-	Draw()
-	CastLights(thickness int, lightLength int32)
+type Circle struct {
+	centerX int32
+	centerY int32
+	radius  float32
+	color   color.RGBA
+	watcher *Watcher
 }
 
-type circle struct {
-	centerX   int32
-	centerY   int32
-	radius    float32
-	color     color.RGBA
-	isVisible bool
-	watcher   *Watcher
-}
-
-func NewCircle(watcher *Watcher, centerX, centerY int32, radius float32, color color.RGBA) Circle {
-	circle := &circle{
-		centerX:   centerX,
-		centerY:   centerX,
-		radius:    radius,
-		color:     color,
-		watcher:   watcher,
-		isVisible: false,
+func NewCircle(watcher *Watcher, centerX, centerY int32, radius float32, color color.RGBA) *Circle {
+	circle := &Circle{
+		centerX: centerX,
+		centerY: centerX,
+		radius:  radius,
+		color:   color,
+		watcher: watcher,
 	}
 
 	watcher.Add(circle)
@@ -36,12 +29,11 @@ func NewCircle(watcher *Watcher, centerX, centerY int32, radius float32, color c
 	return circle
 }
 
-func (c *circle) Draw() {
+func (c *Circle) Draw() {
 	rl.DrawCircle(c.centerX, c.centerY, c.radius, c.color)
-	c.isVisible = true
 }
 
-func (c *circle) CastLights(thickness int, lightLength int32) {
+func (c *Circle) CastLights(thickness int, lightLength int32) {
 	for deg := 0; deg < 360; deg++ {
 		start := rl.Vector2{
 			X: float32(getX(float32(c.centerX), c.radius, deg)),
@@ -62,7 +54,7 @@ func (c *circle) CastLights(thickness int, lightLength int32) {
 	}
 }
 
-func (c *circle) Intersects(start, end rl.Vector2) *rl.Vector2 {
+func (c *Circle) Intersects(start, end rl.Vector2) *rl.Vector2 {
 	// Segment: P(t) = start + t*(end-start), t in [0,1]
 	dx := end.X - start.X
 	dy := end.Y - start.Y
@@ -119,6 +111,11 @@ func (c *circle) Intersects(start, end rl.Vector2) *rl.Vector2 {
 		Y: start.Y + (*tHit)*dy,
 	}
 	return &p
+}
+
+func (c *Circle) Move(x, y float32) {
+	c.centerX = int32(x)
+	c.centerY = int32(y)
 }
 
 func getY(startY float32, radius float32, deg int) float64 {

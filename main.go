@@ -37,6 +37,14 @@ func main() {
 	)
 
 	for !rl.WindowShouldClose() {
+		if rl.IsMouseButtonDown(rl.MouseLeftButton) {
+			mp := rl.GetMousePosition()
+
+			if moveableCircle.Intersects(mp, mp) != nil {
+				moveableCircle.Move(mp.X, mp.Y)
+			}
+		}
+
 		rl.BeginDrawing()
 
 		rl.ClearBackground(rl.Black)
